@@ -63,15 +63,6 @@ h1{font-size:19px;font-weight:700;margin:0}
 .due{font-family:var(--sans);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;display:block}
 .rel{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 .over .rel{background:var(--red);color:#fff} .soon .rel{background:var(--amber);color:#fff}
-.tl-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
-.tl-h{font-weight:700;font-size:13px;padding:6px 8px;border-radius:8px;margin-bottom:6px;text-align:center}
-.tl-h.ok{background:#dbeafe;color:#0b3d91;border:2px solid #1565c0}
-.tl-h.bad{background:#fde2e2;color:#a40f0f;border:2px solid #c62828}
-.tl-card{display:block;width:100%;text-align:left;font:inherit;background:#fff;border-radius:10px;padding:8px;margin-bottom:6px;cursor:pointer;border:2px solid #1565c0;color:#0b2347}
-.tl-card.bad{border-color:#c62828;background:#fff5f5;color:#5c0b0b}
-.tl-card .tt{font-weight:600;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
-.tl-card .td{font-size:12px;margin-top:3px}
-.tl-empty{font-size:12px;color:var(--muted);text-align:center;padding:10px 4px;border:1px dashed var(--line);border-radius:8px}
 .fu-top{display:flex;gap:8px;margin:2px 0 8px}
 .fu-box{flex:1;border-radius:12px;padding:10px 12px;background:#e8f0fb;border:2px solid #0b3a78;color:#0b3a78}
 .fu-box b{display:block;font-size:30px;line-height:1.05}.fu-box span{font-size:14px;font-weight:700}
@@ -261,15 +252,6 @@ function renderFu(F){
     const rest=fuDeadlines(c).slice(1).map(y=>`${fd(y.d)} · ${esc(y.t)}`).join("<br>");
     return`<button class="fu-card ${a?"alarm":""} ${x?"":"nodue"}" data-id="${esc(c.id)}"><div class="ft">${esc(c.title)}</div>${x?`<div class="fd"><span class="fdate">${fd(x.d)}</span><span class="frel">${isClosed(c)?"✓ Орындалды":fuRel(n)}</span></div><div class="fwhat">${esc(x.t)}</div>`:`<div class="fwhat">Мерзім жоқ</div>`}${rest?`<div class="fsteps">${rest}</div>`:""}</button>`}).join("");
 }
-/* ҚБ төлемі: екі баған — уақытында / кешіктірді (мерзімі өтсе өзі ауысады) */
-function tlLate(c){if(isClosed(c))return false;const d=parseDue(c.due);return!!d&&dayDiff(d)<0}
-function renderTolem(F){
-  const pp=x=>String(x).padStart(2,"0"),fd=d=>pp(d.getDate())+"."+pp(d.getMonth()+1)+"."+d.getFullYear();
-  const srt=a=>a.slice().sort((x,y)=>(parseDue(x.due)||8.64e15)-(parseDue(y.due)||8.64e15));
-  const ok=srt(F.filter(c=>!tlLate(c))),bad=srt(F.filter(tlLate));
-  const card=(c,b)=>{const d=parseDue(c.due),n=d?dayDiff(d):null;return`<button class="tl-card ${b?"bad":""}" data-id="${esc(c.id)}"><div class="tt">${esc(c.title)}</div><div class="td">${d?(b?"✗ "+fd(d)+" · "+Math.abs(n)+" күн өтті":"✓ "+fd(d)+(n===0?" · бүгін":n===1?" · ертең":" · "+n+" күн")):"мерзімсіз"}</div></button>`};
-  return`<div class="tl-cols"><div><div class="tl-h ok">✓ Уақытында төлейді · ${ok.length}</div>${ok.map(c=>card(c,false)).join("")||'<div class="tl-empty">Жоқ</div>'}</div><div><div class="tl-h bad">✗ Кешіктірді · ${bad.length}</div>${bad.map(c=>card(c,true)).join("")||'<div class="tl-empty">Жоқ</div>'}</div></div>`;
-}
 function counterMatch(c,k){
   if(k==="closed")return isClosed(c);
   if(isClosed(c))return false;
@@ -320,7 +302,6 @@ function render(){
   const F=filtered();
   if(!F.length){$("list").innerHTML=`<div class="empty">${L.length?"Бұл сүзгі бойынша іс жоқ.<br><br><button class=\"btn\" id=\"btnReset\">Барлық істерді көрсету</button>":"Әзірге іс жоқ. «Баптау» арқылы GitHub-ты қосыңыз немесе + батырмасымен іс қосыңыз."}</div>`;return}
   if(view.section==="fu"&&!ordering){$("list").innerHTML=renderFu(F);return}
-  if(view.section==="tolem"&&!ordering){$("list").innerHTML=renderTolem(F);return}
   if(view.section==="otyrys"&&!ordering){const pp=x=>String(x).padStart(2,"0"),g=[],idx={};
     F.slice().sort((a,b)=>(parseDue(a.due)||8.64e15)-(parseDue(b.due)||8.64e15)).forEach(c=>{const d=parseDue(c.due),k=d?d.toDateString():"none";if(!(k in idx)){idx[k]=g.length;g.push({d,n:d?dayDiff(d):null,L:[]})}g[idx[k]].L.push(c)});
     $("list").innerHTML=g.map(x=>{const h=!x.d?"Күні белгісіз":(x.n===0?"Бүгін · ":x.n===1?"Ертең · ":"")+pp(x.d.getDate())+"."+pp(x.d.getMonth()+1)+" · "+KDAYS[x.d.getDay()];
